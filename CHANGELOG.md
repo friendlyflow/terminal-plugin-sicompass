@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.6
+
+- On Windows the plugin needs no Visual C++ Redistributable any more: the C runtime is built into it.
+- Dependencies updated.
+
 ## 0.3.5
 
 - The mouse reaches a full-screen program. htop, vim, mc and others that ask for the mouse get clicks, drags and the wheel at the cell under the pointer, the way xterm sends them. A program that asks for no mouse gets the wheel as arrow keys on the alternate screen, so less and man scroll. Needs sicompass 0.2.8 for the mouse, and works as before on an older one.
