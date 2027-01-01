@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.7
 
 - The shell keeps the output of the last 4096 commands. It was 50,000. Another number in the settings still wins, and 0 keeps everything.
 
