@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The shell keeps the output of the last 4096 commands. It was 50,000. Another number in the settings still wins, and 0 keeps everything.
+
 ## 0.3.6
 
 - On Windows the plugin needs no Visual C++ Redistributable any more: the C runtime is built into it.

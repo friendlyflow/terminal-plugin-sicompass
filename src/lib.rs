@@ -165,7 +165,7 @@ pub struct TerminalProvider {
     /// Header for the scrollback entry created when a dashboard session ends —
     /// captured from the launching command at `enter_dashboard()`.
     dashboard_session_label: String,
-    /// Caps the in-memory `entries` scrollback. Older entries are dropped from
+    /// Caps the in-memory `entries` scrollback, in commands. Older entries are dropped from
     /// the front. `0` disables the cap. RAM-only — never persisted (matching
     /// gnome-terminal, alacritty, kitty: scrollback dies with the session).
     scrollback_size: usize,
@@ -241,7 +241,7 @@ impl TerminalProvider {
             emulator: None,
             in_dashboard: false,
             dashboard_session_label: String::new(),
-            scrollback_size: 50_000,
+            scrollback_size: 4096,
             command_history: Vec::new(),
             command_history_size: 50_000,
             shell_path: String::new(),
@@ -2187,6 +2187,16 @@ mod tests {
         let mut p = TerminalProvider::new();
         p.on_setting_change("scrollbackSize", "9");
         assert_eq!(p.scrollback_size, 9);
+    }
+
+    #[test]
+    fn the_last_4096_commands_are_kept_unless_the_setting_says_otherwise() {
+        assert_eq!(TerminalProvider::new().scrollback_size, 4096);
+        let (_, setting) = include_str!("../plugin.json")
+            .split_once(r#""key": "scrollbackSize""#)
+            .unwrap();
+        let (setting, _) = setting.split_once('}').unwrap();
+        assert!(setting.contains(r#""default": "4096""#), "{setting}");
     }
 
     #[test]
