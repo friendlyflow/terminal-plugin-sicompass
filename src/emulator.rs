@@ -881,14 +881,7 @@ pub fn encode_dashboard_mouse(ev: &DashboardMouse, mode: MouseMode) -> Option<Ve
     }
     // One byte each, offset by 32: nothing past cell 223 can be named.
     let byte = |n: u32| u8::try_from(n + 32).ok();
-    Some(vec![
-        0x1b,
-        b'[',
-        b'M',
-        byte(code)?,
-        byte(x)?,
-        byte(y)?,
-    ])
+    Some(vec![0x1b, b'[', b'M', byte(code)?, byte(x)?, byte(y)?])
 }
 
 pub fn encode_dashboard_key(key: &DashboardKey) -> Option<Vec<u8>> {
@@ -1047,9 +1040,18 @@ mod tests {
             sgr: true,
         };
         let enc = |ev| encode_dashboard_mouse(&ev, mode).map(|b| String::from_utf8(b).unwrap());
-        assert_eq!(enc(mouse(K::Press, Some(B::Left))).as_deref(), Some("\x1b[<0;10;5M"));
-        assert_eq!(enc(mouse(K::Release, Some(B::Middle))).as_deref(), Some("\x1b[<1;10;5m"));
-        assert_eq!(enc(mouse(K::WheelDown, None)).as_deref(), Some("\x1b[<65;10;5M"));
+        assert_eq!(
+            enc(mouse(K::Press, Some(B::Left))).as_deref(),
+            Some("\x1b[<0;10;5M")
+        );
+        assert_eq!(
+            enc(mouse(K::Release, Some(B::Middle))).as_deref(),
+            Some("\x1b[<1;10;5m")
+        );
+        assert_eq!(
+            enc(mouse(K::WheelDown, None)).as_deref(),
+            Some("\x1b[<65;10;5M")
+        );
         let mut ctrl_shift = mouse(K::Press, Some(B::Left));
         ctrl_shift.ctrl = true;
         ctrl_shift.shift = true;
@@ -1062,13 +1064,23 @@ mod tests {
     fn motion_is_sent_only_to_the_modes_that_ask_for_it() {
         use DashboardMouseButton as B;
         use DashboardMouseKind as K;
-        let mode = |tracking| MouseMode { tracking, sgr: true };
+        let mode = |tracking| MouseMode {
+            tracking,
+            sgr: true,
+        };
         let drag = mouse(K::Motion, Some(B::Left));
         let hover = mouse(K::Motion, None);
-        let enc = |ev, t| encode_dashboard_mouse(&ev, mode(t)).map(|b| String::from_utf8(b).unwrap());
-        assert_eq!(enc(drag, MouseTracking::ButtonMotion).as_deref(), Some("\x1b[<32;10;5M"));
+        let enc =
+            |ev, t| encode_dashboard_mouse(&ev, mode(t)).map(|b| String::from_utf8(b).unwrap());
+        assert_eq!(
+            enc(drag, MouseTracking::ButtonMotion).as_deref(),
+            Some("\x1b[<32;10;5M")
+        );
         assert_eq!(enc(hover, MouseTracking::ButtonMotion), None);
-        assert_eq!(enc(hover, MouseTracking::AnyMotion).as_deref(), Some("\x1b[<35;10;5M"));
+        assert_eq!(
+            enc(hover, MouseTracking::AnyMotion).as_deref(),
+            Some("\x1b[<35;10;5M")
+        );
         assert_eq!(enc(drag, MouseTracking::Off), None);
     }
 
@@ -1103,7 +1115,10 @@ mod tests {
             encode_dashboard_mouse(&shifted, x10),
             Some(vec![0x1b, b'[', b'M', 32 + 1, 32 + 10, 32 + 5])
         );
-        assert_eq!(encode_dashboard_mouse(&mouse(K::Release, Some(B::Middle)), x10), None);
+        assert_eq!(
+            encode_dashboard_mouse(&mouse(K::Release, Some(B::Middle)), x10),
+            None
+        );
     }
 
     #[test]
